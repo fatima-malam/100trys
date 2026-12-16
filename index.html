@@ -34,7 +34,18 @@
                 </button>
             </div>
 
-            <div id="attempts-list"></div>
+            <section class="groups-section">
+                <div class="section-header">
+                    <h3>مجموعاتي</h3>
+                    <button id="new-group-button" type="button">＋ مجموعة جديدة</button>
+                </div>
+                <div id="groups-list" class="groups-list"></div>
+            </section>
+
+            <section class="uncategorized-section">
+                <h3>محاولات غير مصنفة</h3>
+                <div id="attempts-list"></div>
+            </section>
 
         </section>
 
@@ -144,6 +155,20 @@
 
     </dialog>
 
+
+    <dialog id="new-group-dialog">
+        <form id="new-group-form">
+            <h2>مجموعة جديدة</h2>
+            <label>
+                اسم المجموعة
+                <input type="text" id="group-name" required maxlength="60" placeholder="مثلاً: الكتابة">
+            </label>
+            <div class="dialog-actions">
+                <button type="button" id="cancel-group-dialog">إلغاء</button>
+                <button type="submit">إنشاء</button>
+            </div>
+        </form>
+    </dialog>
 
     <script src="db.js"></script>
     <script src="app.js"></script>
