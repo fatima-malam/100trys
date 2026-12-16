@@ -464,3 +464,16 @@ function getAllGroups() {
         request.onerror = () => reject(request.error);
     });
 }
+
+
+
+// جلب مجموعة واحدة
+function getGroup(id) {
+    return new Promise((resolve, reject) => {
+        const transaction = db.transaction("groups", "readonly");
+        const request = transaction.objectStore("groups").get(id);
+
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+    });
+}
