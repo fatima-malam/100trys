@@ -435,3 +435,32 @@ function updateAttempt(attempt) {
         };
     });
 }
+
+// إنشاء مجموعة جديدة
+function createGroup(name) {
+    return new Promise((resolve, reject) => {
+        const group = {
+            id: generateId(),
+            name: name.trim(),
+            createdAt: new Date().toISOString()
+        };
+
+        const transaction = db.transaction("groups", "readwrite");
+        const request = transaction.objectStore("groups").add(group);
+
+        request.onsuccess = () => resolve(group);
+        request.onerror = () => reject(request.error);
+    });
+}
+
+
+// جلب كل المجموعات
+function getAllGroups() {
+    return new Promise((resolve, reject) => {
+        const transaction = db.transaction("groups", "readonly");
+        const request = transaction.objectStore("groups").getAll();
+
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+    });
+}
