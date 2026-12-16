@@ -828,20 +828,34 @@ function createLogElement(log) {
 
 
 
+// تجهيز نافذة إنشاء محاولة
+async function openNewAttemptDialog() {
+    form.reset();
+
+    document.getElementById("attempt-target").value = 100;
+
+    const groupSelect = document.getElementById("attempt-group");
+    const groups = await getAllGroups();
+
+    groupSelect.innerHTML = '<option value="">غير مصنفة</option>';
+
+    groups.forEach(group => {
+        const option = document.createElement("option");
+        option.value = group.id;
+        option.textContent = group.name;
+        groupSelect.appendChild(option);
+    });
+
+    dialog.showModal();
+}
+
+
 // إنشاء محاولة جديدة
 newAttemptButton.addEventListener(
     "click",
     () => {
 
-        form.reset();
-
-
-        document.getElementById(
-            "attempt-target"
-        ).value = 100;
-
-
-        dialog.showModal();
+        openNewAttemptDialog();
 
     }
 );
@@ -879,6 +893,9 @@ form.addEventListener(
                 "attempt-target"
             ).value;
 
+        const groupId =
+            document.getElementById("attempt-group").value || null;
+
 
         if (
             !name ||
@@ -890,7 +907,8 @@ form.addEventListener(
 
         await createAttempt(
             name,
-            target
+            target,
+            groupId
         );
 
 
