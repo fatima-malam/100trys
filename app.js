@@ -3,6 +3,18 @@ const homePage =
 
 const attemptPage =
     document.getElementById("attempt-page");
+
+const groupPage =
+    document.getElementById("group-page");
+
+const groupBackButton =
+    document.getElementById("group-back-button");
+
+const groupPageTitle =
+    document.getElementById("group-page-title");
+
+const groupAttemptsList =
+    document.getElementById("group-attempts-list");
 const archivePage =
     document.getElementById("archive-page");
 
@@ -57,6 +69,7 @@ const attemptDetails =
 
 // المحاولة المفتوحة حاليًا
 let currentAttemptId = null;
+let currentGroupId = null;
 
 
 
@@ -97,7 +110,14 @@ async function renderAttempts() {
             card.innerHTML = `
                 <h4>${escapeHTML(group.name)}</h4>
                 <p>${count} ${count === 1 ? "محاولة" : "محاولات"}</p>
+                <button class="group-open-button" type="button">فتح المجموعة</button>
             `;
+
+            card.querySelector(".group-open-button").addEventListener(
+                "click",
+                () => openGroup(group.id)
+            );
+
             groupsList.appendChild(card);
         });
     }
@@ -148,8 +168,95 @@ async function renderAttempts() {
 }
 
 
+// فتح صفحة المجموعة
+async function openGroup(groupId) {
+    currentGroupId = groupId;
+
+    homePage.hidden = true;
+    attemptPage.hidden = true;
+    groupPage.hidden = false;
+
+    await renderGroupPage();
+}
+
+
+// عرض المحاولات التابعة للمجموعة
+async function renderGroupPage() {
+    const [group, allAttempts] = await Promise.all([
+        getGroup(currentGroupId),
+        getAllAttempts()
+    ]);
+
+    if (!group) {
+        goHome();
+        return;
+    }
+
+    groupPageTitle.textContent = group.name;
+    groupAttemptsList.innerHTML = "";
+
+    const groupAttempts = allAttempts.filter(
+        attempt =>
+            attempt.groupId === group.id &&
+            attempt.status === "active"
+    );
+
+    if (groupAttempts.length === 0) {
+        groupAttemptsList.innerHTML = `
+            <div class="empty">
+                <p>لا توجد محاولات في هذه المجموعة بعد.</p>
+            </div>
+        `;
+        return;
+    }
+
+    groupAttempts.forEach(attempt => {
+        const card = document.createElement("article");
+        card.className = "attempt-card";
+
+        card.innerHTML = `
+            <div class="attempt-info">
+                <h3>${escapeHTML(attempt.name)}</h3>
+                <p>${attempt.current} / ${attempt.target}</p>
+            </div>
+            <button class="increment-button">＋ محاولة</button>
+        `;
+
+        card.querySelector(".attempt-info").addEventListener(
+            "click",
+            () => openAttempt(attempt.id, true)
+        );
+
+        card.querySelector(".increment-button").addEventListener(
+            "click",
+            async event => {
+                event.stopPropagation();
+                const freshAttempt = await getAttempt(attempt.id);
+                await incrementAttempt(freshAttempt);
+                await renderGroupPage();
+            }
+        );
+
+        groupAttemptsList.appendChild(card);
+    });
+}
+
+
+// العودة من صفحة المجموعة
+groupBackButton.addEventListener("click", () => {
+    groupPage.hidden = true;
+    homePage.hidden = false;
+    currentGroupId = null;
+    renderAttempts();
+});
+
+
 // فتح صفحة المحاولة
-async function openAttempt(id) {
+async function openAttempt(id, fromGroup = false) {
+
+    if (!fromGroup) {
+        currentGroupId = null;
+    }
 
     currentAttemptId = id;
 
@@ -157,6 +264,7 @@ async function openAttempt(id) {
     homePage.hidden = true;
 
     attemptPage.hidden = false;
+    groupPage.hidden = true;
 
 
     await renderAttemptPage();
@@ -985,10 +1093,14 @@ function createArchiveCard(attempt) {
 // العودة للرئيسية
 backButton.addEventListener(
     "click",
-    () => {
-
-        goHome();
-
+    async () => {
+        if (currentGroupId) {
+            attemptPage.hidden = true;
+            groupPage.hidden = false;
+            await renderGroupPage();
+        } else {
+            goHome();
+        }
     }
 );
 
@@ -997,8 +1109,10 @@ backButton.addEventListener(
 function goHome() {
 
     currentAttemptId = null;
+    currentGroupId = null;
 
     attemptPage.hidden = true;
+    groupPage.hidden = true;
 
     homePage.hidden = false;
 
