@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>المحاولة المئة</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header>
+        <h1>المحاولة المئة</h1>
+        <p>لن أستسلم قبل أن أصل إلى المحاولة الأخيرة.</p>
+    </header>
+
+    <main>
+
+        <!-- الصفحة الرئيسية -->
+
+        <section id="home-page">
+
+            <div class="section-header">
+                <h2>محاولاتي</h2>
+ 
+        <button id="archive-button">
+            الأرشيف
+        </button>
+                <button id="new-attempt">
+                    ＋ محاولة جديدة
+                </button>
+            </div>
+
+            <div id="attempts-list"></div>
+
+        </section>
+
+
+        <!-- صفحة تفاصيل المحاولة -->
+
+        <section id="attempt-page" hidden>
+
+            <button id="back-button" class="back-button">
+                → العودة
+            </button>
+
+            <div id="attempt-details"></div>
+
+        </section>
+        <!-- صفحة الأرشيف -->
+
+<section id="archive-page" hidden>
+
+    <button id="archive-back-button" class="back-button">
+        → العودة
+    </button>
+
+    <div class="section-header">
+        <h2>الأرشيف</h2>
+    </div>
+
+    <div class="archive-filters">
+
+        <button
+            class="archive-filter active"
+            data-filter="all"
+        >
+            الكل
+        </button>
+
+        <button
+            class="archive-filter"
+            data-filter="success"
+        >
+            نجحت
+        </button>
+
+        <button
+            class="archive-filter"
+            data-filter="abandoned"
+        >
+            استسلمت
+        </button>
+
+    </div>
+
+    <div id="archive-list"></div>
+
+</section>
+
+    </main>
+
+
+    <!-- نافذة إنشاء محاولة -->
+
+    <dialog id="new-attempt-dialog">
+
+        <form id="new-attempt-form">
+
+            <h2>محاولة جديدة</h2>
+
+            <label>
+                اسم المحاولة
+
+                <input
+                    type="text"
+                    id="attempt-name"
+                    required
+                    placeholder="مثلاً: تعلم الرسم"
+                >
+            </label>
+
+            <label>
+                عدد المحاولات
+
+                <input
+                    type="number"
+                    id="attempt-target"
+                    min="1"
+                    value="100"
+                    required
+                >
+            </label>
+
+            <div class="dialog-actions">
+
+                <button
+                    type="button"
+                    id="cancel-dialog"
+                >
+                    إلغاء
+                </button>
+
+                <button type="submit">
+                    إنشاء
+                </button>
+
+            </div>
+
+        </form>
+
+    </dialog>
+
+
+    <script src="db.js"></script>
+    <script src="app.js"></script>
+
+</body>
+
+</html>

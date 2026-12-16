@@ -1,0 +1,437 @@
+const DB_NAME = "AlMiAhDB";
+const DB_VERSION = 1;
+
+let db;
+
+
+// فتح قاعدة البيانات
+function openDatabase() {
+
+    return new Promise((resolve, reject) => {
+
+        const request =
+            indexedDB.open(DB_NAME, DB_VERSION);
+
+
+        request.onerror = () => {
+            reject(request.error);
+        };
+
+
+        request.onsuccess = () => {
+
+            db = request.result;
+
+            resolve(db);
+        };
+
+
+        request.onupgradeneeded = (event) => {
+
+            const database =
+                event.target.result;
+
+
+            // المحاولات
+            if (!database.objectStoreNames.contains("attempts")) {
+
+                const attempts =
+                    database.createObjectStore(
+                        "attempts",
+                        { keyPath: "id" }
+                    );
+
+
+                attempts.createIndex(
+                    "status",
+                    "status",
+                    { unique: false }
+                );
+
+
+                attempts.createIndex(
+                    "groupId",
+                    "groupId",
+                    { unique: false }
+                );
+            }
+
+
+            // سجل المحاولات
+            if (!database.objectStoreNames.contains("attemptLogs")) {
+
+                const logs =
+                    database.createObjectStore(
+                        "attemptLogs",
+                        { keyPath: "id" }
+                    );
+
+
+                logs.createIndex(
+                    "attemptId",
+                    "attemptId",
+                    { unique: false }
+                );
+
+
+                logs.createIndex(
+                    "createdAt",
+                    "createdAt",
+                    { unique: false }
+                );
+            }
+
+
+            // المجموعات
+            if (!database.objectStoreNames.contains("groups")) {
+
+                database.createObjectStore(
+                    "groups",
+                    { keyPath: "id" }
+                );
+            }
+        };
+    });
+}
+
+
+
+// إنشاء ID
+function generateId() {
+
+    return crypto.randomUUID();
+
+}
+
+
+
+// إنشاء محاولة جديدة
+function createAttempt(name, target) {
+
+    return new Promise((resolve, reject) => {
+
+        const attempt = {
+
+            id: generateId(),
+
+            name: name,
+
+            target: Number(target),
+
+            current: 0,
+
+            status: "active",
+
+            groupId: null,
+
+            createdAt:
+                new Date().toISOString(),
+
+            completedAt: null
+        };
+
+
+        const transaction =
+            db.transaction(
+                "attempts",
+                "readwrite"
+            );
+
+
+        const store =
+            transaction.objectStore(
+                "attempts"
+            );
+
+
+        const request =
+            store.add(attempt);
+
+
+        request.onsuccess = () => {
+            resolve(attempt);
+        };
+
+
+        request.onerror = () => {
+            reject(request.error);
+        };
+
+    });
+
+}
+
+
+
+// جلب كل المحاولات
+function getAllAttempts() {
+
+    return new Promise((resolve, reject) => {
+
+        const transaction =
+            db.transaction(
+                "attempts",
+                "readonly"
+            );
+
+
+        const store =
+            transaction.objectStore(
+                "attempts"
+            );
+
+
+        const request =
+            store.getAll();
+
+
+        request.onsuccess = () => {
+
+            resolve(request.result);
+
+        };
+
+
+        request.onerror = () => {
+
+            reject(request.error);
+
+        };
+
+    });
+
+}
+
+
+
+// جلب محاولة واحدة
+function getAttempt(id) {
+
+    return new Promise((resolve, reject) => {
+
+        const transaction =
+            db.transaction(
+                "attempts",
+                "readonly"
+            );
+
+
+        const store =
+            transaction.objectStore(
+                "attempts"
+            );
+
+
+        const request =
+            store.get(id);
+
+
+        request.onsuccess = () => {
+
+            resolve(request.result);
+
+        };
+
+
+        request.onerror = () => {
+
+            reject(request.error);
+
+        };
+
+    });
+
+}
+
+
+
+// زيادة عداد المحاولة وإنشاء سجل جديد
+function incrementAttempt(attempt) {
+
+    return new Promise((resolve, reject) => {
+
+        const transaction =
+            db.transaction(
+                ["attempts", "attemptLogs"],
+                "readwrite"
+            );
+
+
+        const attemptsStore =
+            transaction.objectStore(
+                "attempts"
+            );
+
+
+        const logsStore =
+            transaction.objectStore(
+                "attemptLogs"
+            );
+
+
+        attempt.current += 1;
+
+
+        attemptsStore.put(attempt);
+
+
+        const log = {
+
+            id: generateId(),
+
+            attemptId: attempt.id,
+
+            attemptNumber:
+                attempt.current,
+
+            createdAt:
+                new Date().toISOString(),
+
+            result: null,
+
+            note: "",
+
+            failureReason: ""
+        };
+
+
+        logsStore.add(log);
+
+
+        transaction.oncomplete = () => {
+
+            resolve(log);
+
+        };
+
+
+        transaction.onerror = () => {
+
+            reject(transaction.error);
+
+        };
+
+    });
+
+}
+
+
+
+// جلب سجل محاولة معينة
+function getAttemptLogs(attemptId) {
+
+    return new Promise((resolve, reject) => {
+
+        const transaction =
+            db.transaction(
+                "attemptLogs",
+                "readonly"
+            );
+
+
+        const store =
+            transaction.objectStore(
+                "attemptLogs"
+            );
+
+
+        const index =
+            store.index("attemptId");
+
+
+        const request =
+            index.getAll(attemptId);
+
+
+        request.onsuccess = () => {
+
+            const logs =
+                request.result.sort(
+                    (a, b) =>
+                        b.attemptNumber -
+                        a.attemptNumber
+                );
+
+
+            resolve(logs);
+
+        };
+
+
+        request.onerror = () => {
+
+            reject(request.error);
+
+        };
+
+    });
+
+}
+
+
+
+// تحديث سجل محاولة
+function updateAttemptLog(log) {
+
+    return new Promise((resolve, reject) => {
+
+        const transaction =
+            db.transaction(
+                "attemptLogs",
+                "readwrite"
+            );
+
+
+        const store =
+            transaction.objectStore(
+                "attemptLogs"
+            );
+
+
+        const request =
+            store.put(log);
+
+
+        request.onsuccess = () => {
+
+            resolve(log);
+
+        };
+
+
+        request.onerror = () => {
+
+            reject(request.error);
+
+        };
+
+    });
+
+}
+
+// تحديث حالة المحاولة
+function updateAttempt(attempt) {
+
+    return new Promise((resolve, reject) => {
+
+        const transaction =
+            db.transaction(
+                "attempts",
+                "readwrite"
+            );
+
+        const store =
+            transaction.objectStore("attempts");
+
+        const request =
+            store.put(attempt);
+
+        request.onsuccess = () => {
+            resolve(attempt);
+        };
+
+        request.onerror = () => {
+            reject(request.error);
+        };
+    });
+}
