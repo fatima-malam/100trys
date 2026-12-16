@@ -106,7 +106,7 @@ function generateId() {
 
 
 // إنشاء محاولة جديدة
-function createAttempt(name, target) {
+function createAttempt(name, target, groupId = null) {
 
     return new Promise((resolve, reject) => {
 
@@ -122,7 +122,7 @@ function createAttempt(name, target) {
 
             status: "active",
 
-            groupId: null,
+            groupId: groupId,
 
             createdAt:
                 new Date().toISOString(),
