@@ -20,6 +20,21 @@ const archiveFilters =
 const attemptsList =
     document.getElementById("attempts-list");
 
+const groupsList =
+    document.getElementById("groups-list");
+
+const newGroupButton =
+    document.getElementById("new-group-button");
+
+const newGroupDialog =
+    document.getElementById("new-group-dialog");
+
+const newGroupForm =
+    document.getElementById("new-group-form");
+
+const cancelGroupDialog =
+    document.getElementById("cancel-group-dialog");
+
 const newAttemptButton =
     document.getElementById("new-attempt");
 
@@ -56,95 +71,81 @@ async function init() {
 
 
 
-// عرض المحاولات في الصفحة الرئيسية
+// عرض المجموعات والمحاولات النشطة في الصفحة الرئيسية
 async function renderAttempts() {
+    const [allAttempts, groups] = await Promise.all([
+        getAllAttempts(),
+        getAllGroups()
+    ]);
 
-    const attempts =
-        await getAllAttempts();
+    const activeAttempts = allAttempts.filter(
+        attempt => attempt.status === "active"
+    );
 
+    groupsList.innerHTML = "";
+
+    if (groups.length === 0) {
+        groupsList.innerHTML = '<p class="groups-empty">لم تنشئي مجموعات بعد.</p>';
+    } else {
+        groups.forEach(group => {
+            const count = activeAttempts.filter(
+                attempt => attempt.groupId === group.id
+            ).length;
+
+            const card = document.createElement("article");
+            card.className = "group-card";
+            card.innerHTML = `
+                <h4>${escapeHTML(group.name)}</h4>
+                <p>${count} ${count === 1 ? "محاولة" : "محاولات"}</p>
+            `;
+            groupsList.appendChild(card);
+        });
+    }
+
+    const uncategorizedAttempts = activeAttempts.filter(
+        attempt => !attempt.groupId
+    );
 
     attemptsList.innerHTML = "";
 
-
-    if (attempts.length === 0) {
-
+    if (uncategorizedAttempts.length === 0) {
         attemptsList.innerHTML = `
             <div class="empty">
-                <p>لا توجد محاولات بعد.</p>
-                <p>ابدئي بأول محاولة.</p>
+                <p>لا توجد محاولات غير مصنفة.</p>
             </div>
         `;
-
         return;
     }
 
-
-    attempts.forEach(attempt => {
-
-        const card =
-            document.createElement("article");
-
-
-        card.className =
-            "attempt-card";
-
-
+    uncategorizedAttempts.forEach(attempt => {
+        const card = document.createElement("article");
+        card.className = "attempt-card";
         card.innerHTML = `
-
             <div class="attempt-info">
-
-                <h3>
-                    ${escapeHTML(attempt.name)}
-                </h3>
-
-                <p>
-                    ${attempt.current}
-                    /
-                    ${attempt.target}
-                </p>
-
+                <h3>${escapeHTML(attempt.name)}</h3>
+                <p>${attempt.current} / ${attempt.target}</p>
             </div>
-
-
-            <button class="increment-button">
-                ＋ محاولة
-            </button>
+            <button class="increment-button">＋ محاولة</button>
         `;
 
-
-        // الضغط على اسم/بطاقة المحاولة
-        card.querySelector(
-            ".attempt-info"
-        ).addEventListener(
+        card.querySelector(".attempt-info").addEventListener(
             "click",
-            () => {
-                openAttempt(attempt.id);
-            }
+            () => openAttempt(attempt.id)
         );
 
-
-        // زر + محاولة
-        card.querySelector(
-            ".increment-button"
-        ).addEventListener(
+        card.querySelector(".increment-button").addEventListener(
             "click",
-            async (event) => {
-
+            async event => {
                 event.stopPropagation();
-
-                await incrementAttempt(attempt);
-
+                const freshAttempt = await getAttempt(attempt.id);
+                await incrementAttempt(freshAttempt);
                 await renderAttempts();
             }
         );
 
-
         attemptsList.appendChild(card);
-
     });
-
 }
-
 
 
 // فتح صفحة المحاولة
@@ -792,6 +793,28 @@ form.addEventListener(
 
     }
 );
+
+// إنشاء مجموعة
+newGroupButton.addEventListener("click", () => {
+    newGroupForm.reset();
+    newGroupDialog.showModal();
+});
+
+cancelGroupDialog.addEventListener("click", () => {
+    newGroupDialog.close();
+});
+
+newGroupForm.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const name = document.getElementById("group-name").value.trim();
+    if (!name) return;
+
+    await createGroup(name);
+    newGroupDialog.close();
+    await renderAttempts();
+});
+
 
 // الفلتر الحالي للأرشيف
 let currentArchiveFilter = "all";
