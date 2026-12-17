@@ -597,3 +597,23 @@ dialog::backdrop {
 #move-attempt-button {
     background: #eee;
 }
+
+
+/* إدارة المجموعات */
+.group-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.group-actions button {
+    flex: 1;
+    padding: 8px 10px;
+    font-size: 0.85rem;
+    background: #f5f5f5;
+}
+
+.group-actions .group-delete-button {
+    color: #8a3030;
+}
