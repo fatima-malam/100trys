@@ -111,11 +111,45 @@ async function renderAttempts() {
                 <h4>${escapeHTML(group.name)}</h4>
                 <p>${count} ${count === 1 ? "محاولة" : "محاولات"}</p>
                 <button class="group-open-button" type="button">فتح المجموعة</button>
+                <div class="group-actions">
+                    <button class="group-rename-button" type="button">إعادة تسمية</button>
+                    <button class="group-delete-button" type="button">حذف المجموعة</button>
+                </div>
             `;
 
             card.querySelector(".group-open-button").addEventListener(
                 "click",
                 () => openGroup(group.id)
+            );
+
+            card.querySelector(".group-rename-button").addEventListener(
+                "click",
+                async () => {
+                    const newName = prompt("اكتبي الاسم الجديد للمجموعة:", group.name);
+                    if (newName === null) return;
+
+                    const trimmedName = newName.trim();
+                    if (!trimmedName) {
+                        alert("اسم المجموعة لا يمكن أن يكون فارغًا.");
+                        return;
+                    }
+
+                    await renameGroup(group.id, trimmedName);
+                    await renderAttempts();
+                }
+            );
+
+            card.querySelector(".group-delete-button").addEventListener(
+                "click",
+                async () => {
+                    const confirmed = confirm(
+                        `هل تريدين حذف مجموعة "${group.name}"؟ ستُنقل جميع محاولاتها إلى «غير مصنفة»، ولن تُحذف المحاولات أو سجلاتها.`
+                    );
+                    if (!confirmed) return;
+
+                    await deleteGroup(group.id);
+                    await renderAttempts();
+                }
             );
 
             groupsList.appendChild(card);
