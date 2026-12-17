@@ -572,3 +572,28 @@ dialog::backdrop {
     font: inherit;
     background: white;
 }
+
+
+/* نقل المحاولة بين المجموعات */
+.attempt-group-transfer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 24px auto 8px;
+}
+
+.attempt-group-transfer select {
+    min-width: 160px;
+    max-width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font: inherit;
+    background: white;
+}
+
+#move-attempt-button {
+    background: #eee;
+}

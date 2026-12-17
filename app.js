@@ -295,6 +295,14 @@ async function renderAttemptPage() {
             attempt.id
         );
 
+    const groups = await getAllGroups();
+
+    const groupOptions = groups.map(group => `
+        <option value="${escapeHTML(group.id)}" ${attempt.groupId === group.id ? "selected" : ""}>
+            ${escapeHTML(group.name)}
+        </option>
+    `).join("");
+
 
     const remaining =
         Math.max(
@@ -339,6 +347,15 @@ async function renderAttemptPage() {
                     style="width: ${percentage}%"
                 ></div>
 
+            </div>
+
+            <div class="attempt-group-transfer">
+                <label for="attempt-current-group">المجموعة</label>
+                <select id="attempt-current-group">
+                    <option value="">غير مصنفة</option>
+                    ${groupOptions}
+                </select>
+                <button id="move-attempt-button" type="button">نقل المحاولة</button>
             </div>
 
            <button
@@ -456,6 +473,29 @@ async function renderAttemptPage() {
 
     }
 
+
+    document
+        .getElementById("move-attempt-button")
+        .addEventListener("click", async () => {
+            const selectedGroupId =
+                document.getElementById("attempt-current-group").value || null;
+
+            const freshAttempt = await getAttempt(currentAttemptId);
+
+            if (freshAttempt.groupId === selectedGroupId) {
+                alert("المحاولة موجودة بالفعل في هذه المجموعة.");
+                return;
+            }
+
+            freshAttempt.groupId = selectedGroupId;
+            await updateAttempt(freshAttempt);
+
+            if (selectedGroupId) {
+                await openGroup(selectedGroupId);
+            } else {
+                goHome();
+            }
+        });
 
     document
         .getElementById(
