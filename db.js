@@ -106,7 +106,7 @@ function generateId() {
 
 
 // إنشاء محاولة جديدة
-function createAttempt(name, target, groupId = null) {
+function createAttempt(name, target, groupId = null, emoji = "") {
 
     return new Promise((resolve, reject) => {
 
@@ -123,6 +123,8 @@ function createAttempt(name, target, groupId = null) {
             status: "active",
 
             groupId: groupId,
+
+            emoji: emoji,
 
             createdAt:
                 new Date().toISOString(),
