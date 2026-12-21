@@ -67,6 +67,21 @@ const attemptDetails =
 
 
 
+// إيموجيات المحاولات
+const attemptEmojis = ["🎯", "⭐", "📚", "✍️", "🎨", "💻", "🎮", "🏃‍♀️", "🧘‍♀️", "🌱", "🧹", "🏆", "💡", "🎵", "📷", "🧩", "📝", "🔥", "🚀", "💪"];
+
+function emojiOptions(selected = "") {
+    return '<option value="">بدون إيموجي</option>' +
+        attemptEmojis.map(emoji =>
+            `<option value="${emoji}" ${emoji === selected ? "selected" : ""}>${emoji}</option>`
+        ).join("");
+}
+
+function attemptTitle(attempt) {
+    const emoji = attemptEmojis.includes(attempt.emoji) ? attempt.emoji + " " : "";
+    return emoji + escapeHTML(attempt.name);
+}
+
 // المحاولة المفتوحة حاليًا
 let currentAttemptId = null;
 let currentGroupId = null;
@@ -176,7 +191,7 @@ async function renderAttempts() {
         card.className = "attempt-card";
         card.innerHTML = `
             <div class="attempt-info">
-                <h3>${escapeHTML(attempt.name)}</h3>
+                <h3>${attemptTitle(attempt)}</h3>
                 <p>${attempt.current} / ${attempt.target}</p>
             </div>
             <button class="increment-button">＋ محاولة</button>
@@ -250,7 +265,7 @@ async function renderGroupPage() {
 
         card.innerHTML = `
             <div class="attempt-info">
-                <h3>${escapeHTML(attempt.name)}</h3>
+                <h3>${attemptTitle(attempt)}</h3>
                 <p>${attempt.current} / ${attempt.target}</p>
             </div>
             <button class="increment-button">＋ محاولة</button>
@@ -360,7 +375,7 @@ async function renderAttemptPage() {
         <div class="attempt-header">
 
             <h2>
-                ${escapeHTML(attempt.name)}
+                ${attemptTitle(attempt)}
             </h2>
 
             <p class="attempt-counter">
@@ -381,6 +396,12 @@ async function renderAttemptPage() {
                     style="width: ${percentage}%"
                 ></div>
 
+            </div>
+
+            <div class="attempt-group-transfer">
+                <label for="edit-attempt-emoji">إيموجي المحاولة</label>
+                <select id="edit-attempt-emoji">${emojiOptions(attempt.emoji || "")}</select>
+                <button id="save-attempt-emoji" type="button">حفظ الإيموجي</button>
             </div>
 
             <div class="attempt-group-transfer">
@@ -507,6 +528,13 @@ async function renderAttemptPage() {
 
     }
 
+
+    document.getElementById("save-attempt-emoji").addEventListener("click", async () => {
+        const freshAttempt = await getAttempt(currentAttemptId);
+        freshAttempt.emoji = document.getElementById("edit-attempt-emoji").value;
+        await updateAttempt(freshAttempt);
+        await renderAttemptPage();
+    });
 
     document
         .getElementById("move-attempt-button")
@@ -920,6 +948,7 @@ async function openNewAttemptDialog() {
         groupSelect.appendChild(option);
     });
 
+    document.getElementById("attempt-emoji").innerHTML = emojiOptions();
     dialog.showModal();
 }
 
@@ -979,11 +1008,8 @@ form.addEventListener(
         }
 
 
-        await createAttempt(
-            name,
-            target,
-            groupId
-        );
+        const emoji = document.getElementById("attempt-emoji").value;
+        await createAttempt(name, target, groupId, emoji);
 
 
         dialog.close();
@@ -1151,7 +1177,7 @@ function createArchiveCard(attempt) {
         <div class="archive-card-main">
 
             <h3>
-                ${escapeHTML(attempt.name)}
+                ${attemptTitle(attempt)}
             </h3>
 
             <p class="archive-status">
