@@ -477,3 +477,66 @@ function getGroup(id) {
         request.onerror = () => reject(request.error);
     });
 }
+
+
+// إعادة تسمية مجموعة
+function renameGroup(groupId, name) {
+    return new Promise((resolve, reject) => {
+        const transaction = db.transaction("groups", "readwrite");
+        const store = transaction.objectStore("groups");
+        let updatedGroup = null;
+
+        const request = store.get(groupId);
+
+        request.onsuccess = () => {
+            if (!request.result) return;
+
+            updatedGroup = {
+                ...request.result,
+                name: name.trim()
+            };
+
+            store.put(updatedGroup);
+        };
+
+        transaction.oncomplete = () => resolve(updatedGroup);
+        transaction.onerror = () => reject(transaction.error);
+        transaction.onabort = () => reject(transaction.error);
+    });
+}
+
+
+// حذف مجموعة ونقل محاولاتها إلى غير مصنفة
+function deleteGroup(groupId) {
+    return new Promise((resolve, reject) => {
+        const transaction = db.transaction(
+            ["groups", "attempts"],
+            "readwrite"
+        );
+
+        const groupsStore = transaction.objectStore("groups");
+        const attemptsStore = transaction.objectStore("attempts");
+
+        groupsStore.delete(groupId);
+
+        const request = attemptsStore.openCursor();
+
+        request.onsuccess = () => {
+            const cursor = request.result;
+            if (!cursor) return;
+
+            const attempt = cursor.value;
+
+            if (attempt.groupId === groupId) {
+                attempt.groupId = null;
+                cursor.update(attempt);
+            }
+
+            cursor.continue();
+        };
+
+        transaction.oncomplete = () => resolve();
+        transaction.onerror = () => reject(transaction.error);
+        transaction.onabort = () => reject(transaction.error);
+    });
+}
