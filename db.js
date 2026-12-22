@@ -249,75 +249,28 @@ function getAttempt(id) {
 
 // زيادة عداد المحاولة وإنشاء سجل جديد
 function incrementAttempt(attempt) {
-
     return new Promise((resolve, reject) => {
-
-        const transaction =
-            db.transaction(
-                ["attempts", "attemptLogs"],
-                "readwrite"
-            );
-
-
-        const attemptsStore =
-            transaction.objectStore(
-                "attempts"
-            );
-
-
-        const logsStore =
-            transaction.objectStore(
-                "attemptLogs"
-            );
-
-
-        attempt.current += 1;
-
-
-        attemptsStore.put(attempt);
-
-
-        const log = {
-
-            id: generateId(),
-
-            attemptId: attempt.id,
-
-            attemptNumber:
-                attempt.current,
-
-            createdAt:
-                new Date().toISOString(),
-
-            result: null,
-
-            note: "",
-
-            failureReason: ""
+        const transaction = db.transaction(["attempts", "attemptLogs"], "readwrite");
+        const store = transaction.objectStore("attempts");
+        const logs = transaction.objectStore("attemptLogs");
+        let log = null;
+        const request = store.get(attempt.id);
+        request.onsuccess = () => {
+            const fresh = request.result;
+            if (!fresh || fresh.status !== "active" || fresh.current >= fresh.target) return;
+            fresh.current += 1;
+            attempt.current = fresh.current;
+            attempt.target = fresh.target;
+            store.put(fresh);
+            log = { id: generateId(), attemptId: fresh.id, attemptNumber: fresh.current,
+                createdAt: new Date().toISOString(), result: null, note: "", failureReason: "" };
+            logs.add(log);
         };
-
-
-        logsStore.add(log);
-
-
-        transaction.oncomplete = () => {
-
-            resolve(log);
-
-        };
-
-
-        transaction.onerror = () => {
-
-            reject(transaction.error);
-
-        };
-
+        transaction.oncomplete = () => resolve(log);
+        transaction.onerror = () => reject(transaction.error);
+        transaction.onabort = () => reject(transaction.error);
     });
-
 }
-
-
 
 // جلب سجل محاولة معينة
 function getAttemptLogs(attemptId) {
