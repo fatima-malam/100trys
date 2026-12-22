@@ -654,3 +654,23 @@ dialog::backdrop {
     .home-actions button { flex: 1; padding: 8px; }
     .attempt-settings { gap: 12px; }
 }
+
+/* Group actions above the full-width title */
+.group-card .group-actions {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 4px;
+    margin: 0 0 8px;
+}
+.group-card .group-actions button {
+    flex: 0 0 auto;
+}
+.group-card .group-card-heading {
+    display: block;
+}
+.group-card .group-card-heading h4 {
+    width: 100%;
+}
