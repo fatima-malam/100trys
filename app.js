@@ -144,7 +144,7 @@ async function renderAttempts() {
                     <button class="group-delete-button" type="button" title="حذف المجموعة" aria-label="حذف المجموعة">×</button>
                 </div>
             `;
-            card.querySelector(".group-card-heading").appendChild(card.querySelector(".group-actions"));
+            card.prepend(card.querySelector(".group-actions"));
 
             card.querySelector(".group-open-button").addEventListener(
                 "click",
@@ -422,18 +422,6 @@ async function renderAttemptPage() {
                         ${groupOptions}
                     </select>
                 </label>
-            </div>
-
-           <button id="save-attempt-emoji" type="button">حفظ الإيموجي</button>
-            </div>
-
-            <div class="attempt-group-transfer">
-                <label for="attempt-current-group">المجموعة</label>
-                <select id="attempt-current-group">
-                    <option value="">غير مصنفة</option>
-                    ${groupOptions}
-                </select>
-                <button id="move-attempt-button" type="button">نقل المحاولة</button>
             </div>
 
            <button
