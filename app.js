@@ -550,7 +550,7 @@ async function renderAttemptPage() {
     }
 
 
-    document.getElementById("big-increment-button").disabled = attempt.current >= attempt.target;
+    if (attempt.current >= attempt.target) document.getElementById("big-increment-button").textContent = "تحديد النتيجة أو التمديد";
 
     document.getElementById("edit-attempt-emoji").addEventListener("change", async event => {
         const fresh = await getAttempt(currentAttemptId);
@@ -1274,20 +1274,41 @@ async function openArchivedAttempt(id) {
 }
 
 async function addAttemptWithLimit(attempt) {
-    if (!attempt || attempt.status !== "active" || attempt.current >= attempt.target) return;
-    await incrementAttempt(attempt);
-    if (attempt.current >= attempt.target) {
-        const success = confirm("وصلتِ إلى عدد المحاولات المحدد. هل نجحتِ؟\nموافق: نجحتِ، إلغاء: خيارات التمديد");
-        if (success) {
+    if (!attempt || attempt.status !== "active") return;
+    if (attempt.current < attempt.target) await incrementAttempt(attempt);
+    if (attempt.current >= attempt.target) await showLimitDialog(attempt);
+}
+
+function showLimitDialog(attempt) {
+    return new Promise(resolve => {
+        const dialog = document.createElement("dialog");
+        dialog.className = "limit-dialog";
+        dialog.innerHTML = `<div class="limit-content">
+            <h3>وصلتِ إلى العدد المحدد</h3>
+            <p>سجلتِ ${attempt.current} من ${attempt.target} محاولة. هل نجحتِ أم تريدين التمديد؟</p>
+            <div class="dialog-actions">
+                <button type="button" data-choice="success">نجحت</button>
+                <button type="button" data-choice="extend">أريد التمديد</button>
+            </div></div>`;
+        document.body.appendChild(dialog);
+        dialog.addEventListener("close", () => { dialog.remove(); resolve(); }, {once:true});
+        dialog.querySelector('[data-choice="success"]').addEventListener("click", async () => {
             attempt.status = "success";
             attempt.completedAt = new Date().toISOString();
             await updateAttempt(attempt);
-            return;
-        }
-        const extra = prompt("كم محاولة إضافية تريدين؟ (اتركيها فارغة للعودة لاحقًا)", "10");
-        if (extra !== null && Number.isInteger(Number(extra)) && Number(extra) > 0) {
-            attempt.target += Number(extra);
+            dialog.close();
+        });
+        dialog.querySelector('[data-choice="extend"]').addEventListener("click", async () => {
+            const input = prompt("كم محاولة إضافية تريدين؟", "10");
+            if (input === null) return;
+            const extra = Number(input);
+            if (!Number.isSafeInteger(extra) || extra < 1) {
+                alert("أدخلي عددًا صحيحًا أكبر من صفر."); return;
+            }
+            attempt.target += extra;
             await updateAttempt(attempt);
-        }
-    }
+            dialog.close();
+        });
+        dialog.showModal();
+    });
 }
