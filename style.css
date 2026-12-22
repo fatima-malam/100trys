@@ -654,3 +654,37 @@ dialog::backdrop {
     .home-actions button { flex: 1; padding: 8px; }
     .attempt-settings { gap: 12px; }
 }
+
+
+/* Group card: action icons above the full-width title */
+.group-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.group-card-actions {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 4px;
+}
+.group-card-actions button {
+    padding: 4px 8px;
+    color: #888;
+    background: transparent;
+    font-size: 1.2rem;
+}
+.group-card-actions .group-rename-button:hover { color: #2472a4; }
+.group-card-actions .group-delete-button:hover { color: #b42318; }
+.group-card-heading {
+    display: block;
+    min-width: 0;
+}
+.group-card-heading h4 {
+    width: 100%;
+    margin: 0 0 8px;
+    overflow-wrap: anywhere;
+}
+.group-card-heading p { margin: 0; }
+.group-card .group-open-button { margin-top: 2px; }

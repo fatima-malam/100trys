@@ -136,15 +136,16 @@ async function renderAttempts() {
             const card = document.createElement("article");
             card.className = "group-card";
             card.innerHTML = `
-                <div class="group-card-heading"><h4>${escapeHTML(group.name)}</h4>
-                <p>${count} ${count === 1 ? "محاولة" : "محاولات"}</p>
-                </div><button class="group-open-button" type="button">فتح المجموعة</button>
-                <div class="group-actions">
+                <div class="group-card-actions">
                     <button class="group-rename-button" type="button" title="إعادة تسمية" aria-label="إعادة تسمية">✎</button>
                     <button class="group-delete-button" type="button" title="حذف المجموعة" aria-label="حذف المجموعة">×</button>
                 </div>
+                <div class="group-card-heading">
+                    <h4>${escapeHTML(group.name)}</h4>
+                    <p>${count} ${count === 1 ? "محاولة" : "محاولات"}</p>
+                </div>
+                <button class="group-open-button" type="button">فتح المجموعة</button>
             `;
-            card.querySelector(".group-card-heading").appendChild(card.querySelector(".group-actions"));
 
             card.querySelector(".group-open-button").addEventListener(
                 "click",
@@ -422,18 +423,6 @@ async function renderAttemptPage() {
                         ${groupOptions}
                     </select>
                 </label>
-            </div>
-
-           <button id="save-attempt-emoji" type="button">حفظ الإيموجي</button>
-            </div>
-
-            <div class="attempt-group-transfer">
-                <label for="attempt-current-group">المجموعة</label>
-                <select id="attempt-current-group">
-                    <option value="">غير مصنفة</option>
-                    ${groupOptions}
-                </select>
-                <button id="move-attempt-button" type="button">نقل المحاولة</button>
             </div>
 
            <button
