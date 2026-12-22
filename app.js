@@ -136,14 +136,15 @@ async function renderAttempts() {
             const card = document.createElement("article");
             card.className = "group-card";
             card.innerHTML = `
-                <h4>${escapeHTML(group.name)}</h4>
+                <div class="group-card-heading"><h4>${escapeHTML(group.name)}</h4>
                 <p>${count} ${count === 1 ? "محاولة" : "محاولات"}</p>
-                <button class="group-open-button" type="button">فتح المجموعة</button>
+                </div><button class="group-open-button" type="button">فتح المجموعة</button>
                 <div class="group-actions">
-                    <button class="group-rename-button" type="button">إعادة تسمية</button>
-                    <button class="group-delete-button" type="button">حذف المجموعة</button>
+                    <button class="group-rename-button" type="button" title="إعادة تسمية" aria-label="إعادة تسمية">✎</button>
+                    <button class="group-delete-button" type="button" title="حذف المجموعة" aria-label="حذف المجموعة">×</button>
                 </div>
             `;
+            card.querySelector(".group-card-heading").appendChild(card.querySelector(".group-actions"));
 
             card.querySelector(".group-open-button").addEventListener(
                 "click",
@@ -220,7 +221,7 @@ async function renderAttempts() {
             async event => {
                 event.stopPropagation();
                 const freshAttempt = await getAttempt(attempt.id);
-                await incrementAttempt(freshAttempt);
+                await addAttemptWithLimit(freshAttempt);
                 await renderAttempts();
             }
         );
@@ -294,7 +295,7 @@ async function renderGroupPage() {
             async event => {
                 event.stopPropagation();
                 const freshAttempt = await getAttempt(attempt.id);
-                await incrementAttempt(freshAttempt);
+                await addAttemptWithLimit(freshAttempt);
                 await renderGroupPage();
             }
         );
@@ -411,10 +412,19 @@ async function renderAttemptPage() {
 
             </div>
 
-            <div class="attempt-group-transfer">
-                <label for="edit-attempt-emoji">إيموجي المحاولة</label>
-                <select id="edit-attempt-emoji">${emojiOptions(attempt.emoji || "")}</select>
-                <button id="save-attempt-emoji" type="button">حفظ الإيموجي</button>
+            <div class="attempt-settings">
+                <label>الإيموجي
+                    <select id="edit-attempt-emoji">${emojiOptions(attempt.emoji || "")}</select>
+                </label>
+                <label>المجموعة
+                    <select id="attempt-current-group">
+                        <option value="">غير مصنفة</option>
+                        ${groupOptions}
+                    </select>
+                </label>
+            </div>
+
+           <button id="save-attempt-emoji" type="button">حفظ الإيموجي</button>
             </div>
 
             <div class="attempt-group-transfer">
@@ -470,13 +480,6 @@ async function renderAttemptPage() {
             data-action="abandoned"
         >
             🏳️ استسلمت
-        </button>
-
-        <button
-            id="extend-button"
-            data-action="extend"
-        >
-            ➕ أريد التمديد
         </button>
 
     </div>
@@ -535,42 +538,32 @@ async function renderAttemptPage() {
                 createLogElement(log);
 
 
-            history.appendChild(item);
+            const details = document.createElement("details");
+            details.className = "history-entry";
+            const summary = document.createElement("summary");
+            summary.textContent = `المحاولة #${log.attemptNumber} — ${new Date(log.createdAt).toLocaleDateString("ar-SA")}`;
+            details.append(summary, item);
+            history.appendChild(details);
 
         });
 
     }
 
 
-    document.getElementById("save-attempt-emoji").addEventListener("click", async () => {
-        const freshAttempt = await getAttempt(currentAttemptId);
-        freshAttempt.emoji = document.getElementById("edit-attempt-emoji").value;
-        await updateAttempt(freshAttempt);
+    document.getElementById("big-increment-button").disabled = attempt.current >= attempt.target;
+
+    document.getElementById("edit-attempt-emoji").addEventListener("change", async event => {
+        const fresh = await getAttempt(currentAttemptId);
+        fresh.emoji = event.target.value;
+        await updateAttempt(fresh);
         await renderAttemptPage();
     });
 
-    document
-        .getElementById("move-attempt-button")
-        .addEventListener("click", async () => {
-            const selectedGroupId =
-                document.getElementById("attempt-current-group").value || null;
-
-            const freshAttempt = await getAttempt(currentAttemptId);
-
-            if (freshAttempt.groupId === selectedGroupId) {
-                alert("المحاولة موجودة بالفعل في هذه المجموعة.");
-                return;
-            }
-
-            freshAttempt.groupId = selectedGroupId;
-            await updateAttempt(freshAttempt);
-
-            if (selectedGroupId) {
-                await openGroup(selectedGroupId);
-            } else {
-                goHome();
-            }
-        });
+    document.getElementById("attempt-current-group").addEventListener("change", async event => {
+        const fresh = await getAttempt(currentAttemptId);
+        fresh.groupId = event.target.value || null;
+        await updateAttempt(fresh);
+    });
 
     document
         .getElementById(
@@ -586,9 +579,7 @@ async function renderAttemptPage() {
                     );
 
 
-                await incrementAttempt(
-                    freshAttempt
-                );
+                await addAttemptWithLimit(freshAttempt);
 
 
                 await renderAttemptPage();
@@ -688,53 +679,6 @@ document
     );
 
 
-// التمديد
-document
-    .getElementById("extend-button")
-    .addEventListener(
-        "click",
-        async () => {
-
-            const freshAttempt =
-                await getAttempt(
-                    currentAttemptId
-                );
-
-            const additional =
-                prompt(
-                    `كم محاولة إضافية تريدين؟\n\nالعدد الحالي: ${freshAttempt.target}`,
-                    "100"
-                );
-
-            if (additional === null) {
-                return;
-            }
-
-            const extra =
-                Number(additional);
-
-            if (
-                !Number.isInteger(extra) ||
-                extra < 1
-            ) {
-
-                alert(
-                    "أدخلي عددًا صحيحًا أكبر من صفر."
-                );
-
-                return;
-            }
-
-            freshAttempt.target += extra;
-
-            await updateAttempt(
-                freshAttempt
-            );
-
-            await renderAttemptPage();
-
-        }
-    );
 
 }
 
@@ -747,8 +691,7 @@ function createLogElement(log) {
         document.createElement("article");
 
 
-    article.className =
-        "log-card";
+    article.className = "log-card";
 
 
     const date =
@@ -801,9 +744,7 @@ function createLogElement(log) {
         </div>
 
 
-        <div class="log-result">
-            ${resultText}
-        </div>
+
 
 
         <label>
@@ -817,57 +758,23 @@ function createLogElement(log) {
 
 
         <label>
+            النتيجة
+            <select class="log-result-select">
+                <option value="">لم أحدد</option>
+                <option value="success">نجحت</option>
+                <option value="failure">فشلت</option>
+                <option value="improved">تحسن</option>
+                <option value="neutral">محاولة فقط</option>
+            </select>
+        </label>
+
+        <label>
             سبب الفشل
 
             <textarea
                 class="log-failure"
                 placeholder="اختياري"
             >${escapeHTML(log.failureReason || "")}</textarea>
-        </label>
-
-
-        <label>
-            النتيجة
-
-            <select class="log-result-select">
-
-                <option
-                    value=""
-                    ${log.result === null ? "selected" : ""}
-                >
-                    لم أحدد
-                </option>
-
-                <option
-                    value="success"
-                    ${log.result === "success" ? "selected" : ""}
-                >
-                    نجحت
-                </option>
-
-                <option
-                    value="failure"
-                    ${log.result === "failure" ? "selected" : ""}
-                >
-                    فشلت
-                </option>
-
-                <option
-                    value="improved"
-                    ${log.result === "improved" ? "selected" : ""}
-                >
-                    تحسن
-                </option>
-
-                <option
-                    value="neutral"
-                    ${log.result === "neutral" ? "selected" : ""}
-                >
-                    محاولة فقط
-                </option>
-
-            </select>
-
         </label>
 
 
@@ -904,6 +811,8 @@ function createLogElement(log) {
             ".save-status"
         );
 
+
+    result.value = log.result || "";
 
     saveButton.addEventListener(
         "click",
@@ -1218,6 +1127,11 @@ function createArchiveCard(attempt) {
     `;
 
 
+    const view = document.createElement("button");
+    view.type = "button";
+    view.textContent = "عرض السجل";
+    view.addEventListener("click", () => openArchivedAttempt(attempt.id));
+    card.appendChild(view);
     return card;
 }
 
@@ -1225,7 +1139,12 @@ function createArchiveCard(attempt) {
 backButton.addEventListener(
     "click",
     async () => {
-        if (currentGroupId) {
+        if (archiveViewing) {
+            archiveViewing = false;
+            attemptPage.hidden = true;
+            archivePage.hidden = false;
+            await renderArchive();
+        } else if (currentGroupId) {
             attemptPage.hidden = true;
             groupPage.hidden = false;
             await renderGroupPage();
@@ -1319,3 +1238,56 @@ archiveFilters.forEach(button => {
 });
 
 init();
+let archiveViewing = false;
+
+async function openArchivedAttempt(id) {
+    const attempt = await getAttempt(id);
+    if (!attempt || !["success", "abandoned"].includes(attempt.status)) return;
+    const logs = await getAttemptLogs(id);
+    archiveViewing = true;
+    currentAttemptId = id;
+    archivePage.hidden = true;
+    homePage.hidden = true;
+    groupPage.hidden = true;
+    attemptPage.hidden = false;
+    attemptDetails.innerHTML = `<div class="attempt-header"><h2>${attemptTitle(attempt)}</h2>
+        <p>عرض السجل فقط — ${attempt.status === "success" ? "نجحت" : "استسلمت"}</p>
+        <p>${attempt.current} / ${attempt.target}</p></div>
+        <section class="history-section"><h3>سجل المحاولات</h3><div class="attempt-history"></div></section>`;
+    const history = attemptDetails.querySelector(".attempt-history");
+    if (!logs.length) history.textContent = "لا يوجد سجل.";
+    logs.forEach(log => {
+        const details = document.createElement("details");
+        details.className = "history-entry";
+        const summary = document.createElement("summary");
+        summary.textContent = `المحاولة #${log.attemptNumber}`;
+        const body = document.createElement("div");
+        body.className = "log-card";
+        const results = {success:"نجحت", failure:"فشلت", improved:"تحسن", neutral:"محاولة فقط"};
+        body.innerHTML = `<p>${new Date(log.createdAt).toLocaleString("ar-SA")}</p>
+            <p>الملاحظة: ${escapeHTML(log.note || "—")}</p>
+            <p>النتيجة: ${results[log.result] || "لم أحدد"}</p>
+            <p>سبب الفشل: ${escapeHTML(log.failureReason || "—")}</p>`;
+        details.append(summary, body);
+        history.appendChild(details);
+    });
+}
+
+async function addAttemptWithLimit(attempt) {
+    if (!attempt || attempt.status !== "active" || attempt.current >= attempt.target) return;
+    await incrementAttempt(attempt);
+    if (attempt.current >= attempt.target) {
+        const success = confirm("وصلتِ إلى عدد المحاولات المحدد. هل نجحتِ؟\nموافق: نجحتِ، إلغاء: خيارات التمديد");
+        if (success) {
+            attempt.status = "success";
+            attempt.completedAt = new Date().toISOString();
+            await updateAttempt(attempt);
+            return;
+        }
+        const extra = prompt("كم محاولة إضافية تريدين؟ (اتركيها فارغة للعودة لاحقًا)", "10");
+        if (extra !== null && Number.isInteger(Number(extra)) && Number(extra) > 0) {
+            attempt.target += Number(extra);
+            await updateAttempt(attempt);
+        }
+    }
+}
