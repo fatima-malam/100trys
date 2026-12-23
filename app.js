@@ -163,7 +163,10 @@ async function renderAttempts() {
                         return;
                     }
 
+                    const icon = prompt("أيقونة المجموعة (إيموجي):", group.emoji || "📁");
+                    if (icon === null) return;
                     await renameGroup(group.id, trimmedName);
+                    await setGroupIcon(group.id, attemptEmojis.includes(icon.trim()) ? icon.trim() : "📁");
                     await renderAttempts();
                 }
             );
