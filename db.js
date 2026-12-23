@@ -495,3 +495,17 @@ function deleteGroup(groupId) {
         transaction.onabort = () => reject(transaction.error);
     });
 }
+
+function setGroupIcon(id, emoji) {
+    return new Promise((resolve, reject) => {
+        const tx = db.transaction("groups", "readwrite");
+        const store = tx.objectStore("groups");
+        const req = store.get(id);
+        req.onsuccess = () => {
+            if (req.result) store.put({...req.result, emoji});
+        };
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+        tx.onabort = () => reject(tx.error);
+    });
+}
