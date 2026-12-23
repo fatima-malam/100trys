@@ -1,0 +1,72 @@
+/* Selectable visual themes */
+body[data-theme] {
+  --surface: #fff;
+  --ink: #302a46;
+  --muted: #665d79;
+  --accent: #7555c7;
+  --line: #ddd2f1;
+  --soft: #f1e9ff;
+  --hero: linear-gradient(120deg,#ffe1eb,#e5dcff 55%,#cceeea);
+  --page: #faf6ff;
+  --radius: 20px;
+  --shadow: 0 5px 18px #59417a12;
+  background: var(--page); color: var(--ink);
+}
+body[data-theme="gaming"] {
+  color-scheme: dark;
+  --surface: #20243a; --ink: #f2edff; --muted: #b9b4d0;
+  --accent: #a98aff; --line: #4a4268; --soft: #302b49;
+  --hero: linear-gradient(120deg,#22223e,#392951 65%,#242e48);
+  --page: #141626; --radius: 12px; --shadow: 0 5px 20px #0003;
+}
+body[data-theme] header {
+  max-width: 1000px; margin: 20px auto 0; padding: 30px 24px;
+  background: var(--hero); border: 1px solid var(--line); border-radius: var(--radius);
+  position: relative;
+}
+body[data-theme] header h1 { margin: 0 0 8px; }
+body[data-theme] header p, body[data-theme] .remaining,
+body[data-theme] .group-card p, body[data-theme] .groups-empty,
+body[data-theme] .archive-status { color: var(--muted); }
+body[data-theme] main { max-width: 1000px; }
+body[data-theme] .group-card, body[data-theme] .attempt-card,
+body[data-theme] .attempt-header, body[data-theme] .archive-card,
+body[data-theme] .log-card, body[data-theme] .history-entry,
+body[data-theme] dialog {
+  background: var(--surface); color: var(--ink);
+  border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
+}
+body[data-theme] .group-card:nth-child(4n+1) { --card-tint: #fce2ec; }
+body[data-theme] .group-card:nth-child(4n+2) { --card-tint: #dff1e9; }
+body[data-theme] .group-card:nth-child(4n+3) { --card-tint: #e8e0fc; }
+body[data-theme] .group-card:nth-child(4n+4) { --card-tint: #fff0d4; }
+body[data-theme="colorful"] .group-card { background: var(--card-tint); }
+body[data-theme="gaming"] .group-card { border-top: 3px solid #b89bff; }
+body[data-theme] button { color: var(--ink); background: var(--soft); }
+body[data-theme] #new-attempt, body[data-theme] .big-increment-button,
+body[data-theme] .save-log, body[data-theme] .archive-filter.active,
+body[data-theme] .dialog-actions button:last-child {
+  background: var(--accent); color: #fff;
+}
+body[data-theme="gaming"] #new-attempt, body[data-theme="gaming"] .big-increment-button { color: #18142a; }
+body[data-theme] .progress { background: var(--soft); }
+body[data-theme] .progress-bar { background: var(--accent); }
+body[data-theme="gaming"] .progress-bar { background: linear-gradient(90deg,#7955ed,#b48bff,#eac36c); }
+body[data-theme="gaming"] .attempt-header { border: 1px solid #78629f; }
+body[data-theme="gaming"] .attempt-counter { color: #eac36c; }
+body[data-theme] input, body[data-theme] select, body[data-theme] textarea {
+  background: var(--surface); color: var(--ink); border-color: var(--line);
+}
+body[data-theme] .finish-options, body[data-theme] .log-result { background: var(--soft); }
+body[data-theme] .group-card-actions button { background: transparent; color: var(--muted); }
+body[data-theme] .group-card-actions .group-delete-button:hover { color: #e35b65; }
+#theme-settings-button { margin-top: 12px; border: 1px solid var(--line); }
+#theme-dialog form { padding: 24px; }
+.theme-choice { display: flex; align-items: center; gap: 12px; padding: 12px 0; cursor: pointer; }
+.theme-swatch { width: 46px; height: 34px; border-radius: 8px; border: 1px solid var(--line); }
+.theme-swatch.colorful { background: linear-gradient(135deg,#f6b9d4,#b7a1f1,#a8e3d5); }
+.theme-swatch.gaming { background: linear-gradient(135deg,#1b1b32,#664a99,#eac36c); }
+@media (max-width: 600px) {
+  body[data-theme] header { margin: 10px; padding: 20px; }
+  body[data-theme] main { padding: 12px; }
+}
