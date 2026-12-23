@@ -136,21 +136,20 @@ async function renderAttempts() {
             const card = document.createElement("article");
             card.className = "group-card";
             card.innerHTML = `
-                <div class="group-card-actions">
-                    <button class="group-rename-button" type="button" title="إعادة تسمية" aria-label="إعادة تسمية">✎</button>
-                    <button class="group-delete-button" type="button" title="حذف المجموعة" aria-label="حذف المجموعة">×</button>
-                </div>
-                <div class="group-card-heading">
-                    <h4>${escapeHTML(group.name)}</h4>
-                    <p>${count} ${count === 1 ? "محاولة" : "محاولات"}</p>
-                </div>
-                <button class="group-open-button" type="button">فتح المجموعة</button>
+                <button class="group-open-button" type="button" aria-label="فتح ${escapeHTML(group.name)}">
+                    <span class="group-symbol" aria-hidden="true">${attemptEmojis.includes(group.emoji) ? group.emoji : "📁"}</span>
+                    <span class="group-name">${escapeHTML(group.name)}</span>
+                    <span class="group-count">${count} محاولة</span>
+                </button>
+                <details class="group-menu">
+                    <summary aria-label="خيارات المجموعة">⋮</summary>
+                    <div class="group-menu-items">
+                        <button class="group-rename-button" type="button">تعديل</button>
+                        <button class="group-delete-button" type="button">حذف</button>
+                    </div>
+                </details>
             `;
-
-            card.querySelector(".group-open-button").addEventListener(
-                "click",
-                () => openGroup(group.id)
-            );
+            card.querySelector(".group-open-button").addEventListener("click", () => openGroup(group.id));
 
             card.querySelector(".group-rename-button").addEventListener(
                 "click",
@@ -164,7 +163,10 @@ async function renderAttempts() {
                         return;
                     }
 
+                    const icon = prompt("أيقونة المجموعة (إيموجي):", group.emoji || "📁");
+                    if (icon === null) return;
                     await renameGroup(group.id, trimmedName);
+                    await setGroupIcon(group.id, attemptEmojis.includes(icon.trim()) ? icon.trim() : "📁");
                     await renderAttempts();
                 }
             );
