@@ -60,3 +60,6 @@ body[data-theme="gaming"] .hero-art { background-image:url("05.jpg"); background
 body[data-theme="gaming"] { background-image:url("05.jpg"); background-size:cover; background-position:center; background-attachment:fixed; }
 body[data-theme="gaming"] .home-hero { background:linear-gradient(110deg,rgba(32,44,71,.94),rgba(32,44,71,.72)),url("05.jpg") center/cover; }
 body[data-theme] .group-symbol { display:block; }
+
+/* Uploaded gaming illustration */
+body[data-theme="gaming"] .hero-art { background-image:url("05.jpg"); image-rendering:auto; }
