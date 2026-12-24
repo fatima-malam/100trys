@@ -1,4 +1,4 @@
-const CACHE_NAME = '100trys-shell-v1';
+const CACHE_NAME = '100trys-shell-v2';
 const APP_SHELL = [
   './', './index.html', './style.css', './themes.css', './home-art.css',
   './db.js', './app.js', './themes.js', './home-art.js',
