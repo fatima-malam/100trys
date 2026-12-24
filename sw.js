@@ -1,9 +1,9 @@
-const CACHE_NAME = '100trys-shell-v3';
+const CACHE_NAME = '100trys-shell-v4';
 const APP_SHELL = [
-  './', './index.html', './style.css', './themes.css', './home-art.css',
-  './db.js', './app.js', './themes.js', './home-art.js',
-  './home-trophy.svg', './home-pixel.svg', './home-leaves.svg',
-  './home-landscape.svg', './05.jpg', './app-icon.svg', './manifest.webmanifest'
+  './', './index.html', './css/style.css', './css/themes.css', './css/home-art.css',
+  './js/db.js', './js/app.js', './js/themes.js', './js/home-art.js',
+  './assets/illustrations/home-trophy.svg', './assets/illustrations/home-pixel.svg', './assets/illustrations/home-leaves.svg',
+  './assets/illustrations/home-landscape.svg', './assets/images/05.jpg', './assets/icons/app-icon.svg', './manifest.webmanifest'
 ];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(async cache => {

@@ -1,0 +1,161 @@
+/* Illustrated home screen */
+body[data-theme] { --mint:#39bfc4; --purple:#9675ee; --green:#83bf70; }
+body[data-theme="colorful"] { --page:#f2edf9; --hero:linear-gradient(115deg,#fce0e9,#d3e9fb); --ink:#20234a; }
+body[data-theme="gaming"] { --page:#101a32; --surface:#202c47; --hero:linear-gradient(120deg,#263d72,#51416b); --ink:#f4f2ff; --muted:#bfc9e2; --line:#455478; --soft:#293956; }
+body[data-theme] header { display:flex; align-items:center; justify-content:space-between; background:transparent; border:0; margin:0 auto; padding:18px 24px 8px; }
+body[data-theme] header h1 { margin:0; font-size:clamp(1.4rem,4vw,2.2rem); }
+body[data-theme] #theme-settings-button { margin:0; font-size:0; border-radius:50%; width:46px; height:46px; padding:0; }
+body[data-theme] #theme-settings-button::before { content:"⚙"; font-size:25px; }
+body[data-theme] .home-hero { max-width:952px; margin:8px auto 0; display:flex; align-items:center; justify-content:space-between; min-height:190px; padding:16px 24px; border-radius:24px; background:var(--hero); overflow:hidden; }
+body[data-theme] .hero-copy { flex:1; text-align:right; }
+body[data-theme] .hero-copy h2 { margin:0 0 8px; }
+body[data-theme] .hero-copy p { margin:0; color:var(--muted); }
+body[data-theme] .hero-art { order:2; width:40%; height:165px; background:url(assets/illustrations/home-trophy.svg) center / contain no-repeat; }
+body[data-theme="gaming"] .home-hero { border:3px solid #58668b; border-radius:10px; }
+body[data-theme="gaming"] .hero-art { image-rendering:pixelated; background-image:url(assets/illustrations/home-pixel.svg); }
+body[data-theme] #home-page .section-header { display:block; }
+body[data-theme] #home-page > .section-header > h2 { display:none; }
+body[data-theme] .home-actions { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:18px 0 26px; }
+body[data-theme] .home-actions button { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; padding:15px 5px; color:white; font-weight:700; border-radius:16px; box-shadow:inset 0 -4px #0002; }
+body[data-theme] .home-actions #new-group-button { background:#76b96b; }
+body[data-theme] .home-actions #new-attempt { background:#35b8c1; }
+body[data-theme] .home-actions #archive-button { background:#9375e9; }
+body[data-theme] .action-icon { font-size:1.8rem; line-height:1.2; }
+body[data-theme] .home-progress { display:flex; align-items:center; gap:20px; padding:18px; margin-top:16px; background:var(--surface); border-radius:20px; border:1px solid var(--line); }
+.home-ring { --progress:0%; width:84px; height:84px; flex-shrink:0; border-radius:50%; display:grid; place-items:center; background:conic-gradient(var(--mint) var(--progress),var(--soft) 0); position:relative; }
+.home-ring::before { content:""; position:absolute; inset:8px; background:var(--surface); border-radius:50%; }
+.home-ring span { position:relative; font-weight:800; font-size:1.3rem; }
+.home-progress-info { flex:1; }
+.home-track { height:10px; background:var(--soft); border-radius:10px; overflow:hidden; margin:8px 0; }
+.home-track i { display:block; height:100%; background:var(--mint); }
+body[data-theme] .groups-list { display:grid; grid-template-columns:repeat(auto-fill,minmax(135px,1fr)); gap:14px; }
+body[data-theme] .group-card { position:relative; padding:0; min-width:0; }
+body[data-theme] .group-open-button { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; width:100%; min-height:145px; padding:24px 10px 14px; background:transparent; color:var(--ink); }
+.group-symbol { font-size:2rem; }
+.group-name { font-weight:700; overflow-wrap:anywhere; }
+.group-count { font-size:.9rem; }
+.group-menu { position:absolute; top:5px; left:6px; z-index:2; }
+.group-menu summary { cursor:pointer; list-style:none; padding:2px 9px; font-size:1.3rem; }
+.group-menu summary::-webkit-details-marker { display:none; }
+.group-menu-items { position:absolute; left:0; top:100%; background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:5px; min-width:80px; }
+.group-menu-items button { display:block; width:100%; }
+.home-footer { text-align:center; padding:30px 10px; font-weight:600; color:var(--muted); }
+body[data-theme="colorful"] { background-image:url(assets/illustrations/home-leaves.svg); background-attachment:fixed; background-size:100% auto; background-position:center bottom; background-repeat:no-repeat; }
+body[data-theme="gaming"] { background-image:url(assets/illustrations/home-landscape.svg); background-attachment:fixed; background-size:100% auto; background-position:center bottom; background-repeat:no-repeat; }
+body[data-theme="gaming"] .group-card { border:3px solid #8e735c; border-radius:8px; }
+body[data-theme="gaming"] .home-actions button { border:2px solid #ffffff40; border-radius:8px; }
+@media(max-width:600px) {
+ body[data-theme] .home-hero { margin:8px 12px 0; min-height:135px; padding:12px; }
+ body[data-theme] .hero-art { height:110px; }
+ body[data-theme] .home-actions { gap:6px; }
+ body[data-theme] .home-actions button { font-size:.85rem; }
+}
+
+/* Framed footer and group icon */
+.home-footer { border: 2px solid var(--line); border-radius: 12px; background: var(--surface); margin: 24px auto; padding: 14px; }
+body[data-theme="gaming"] .home-footer { border: 3px solid #8e735c; border-radius: 8px; }
+
+/* Reference 01: illustrated hero and spacious home layout */
+body[data-theme] .home-hero { max-width:800px; width:calc(100% - 40px); box-sizing:border-box; min-height:190px; }
+body[data-theme] header { max-width:800px; }
+body[data-theme] header h1::before { content:"🏆 "; }
+body[data-theme="gaming"] .hero-art { background-image:none; }
+body[data-theme] .home-hero .hero-copy { padding:12px; }
+body[data-theme] .home-actions button { min-height:78px; }
+body[data-theme] .groups-section .section-header h3::before { content:"👥 "; }
+body[data-theme] .group-open-button { min-height:150px; }
+body[data-theme] .group-menu { color:var(--muted); }
+body[data-theme] .home-footer { max-width:100%; }
+@media(max-width:600px){ body[data-theme] .home-hero { width:calc(100% - 24px); } }
+
+/* Gaming: 05.jpg is the landscape, 01.png is a design reference only. */
+body[data-theme="gaming"] {
+  --page:#152442; --surface:#202e4c; --ink:#fff4e5; --muted:#c4cde1;
+  --line:#52617e; --soft:#2b3c5d; --accent:#efbc68;
+  background-color:var(--page);
+  background-image:linear-gradient(to bottom,#101b35 0%,#1b2d50 65%,#172a46 100%),url("assets/images/05.jpg");
+  background-size:cover; background-attachment:fixed;
+}
+body[data-theme="gaming"] header { padding:16px 20px 10px; }
+body[data-theme="gaming"] .home-hero {
+  position:relative; isolation:isolate; overflow:hidden;
+  background:linear-gradient(90deg,transparent 0%,#14203b99 45%,#17213ee8 100%),url("assets/images/05.jpg") center 48% / cover;
+  border:3px solid #66718f; border-radius:12px; min-height:210px;
+  box-shadow:0 5px 0 #10192f;
+}
+body[data-theme="gaming"] .home-hero .hero-art { display:none; }
+body[data-theme="gaming"] .home-hero .hero-copy { flex:0 1 60%; color:#fff; text-shadow:0 2px 5px #10182c; }
+body[data-theme="gaming"] .hero-copy h2 { font-size:clamp(1.35rem,3vw,2rem); }
+body[data-theme="gaming"] .hero-copy p { color:#f5e5c8; }
+body[data-theme="gaming"] .home-actions { margin:20px 0 26px; }
+body[data-theme="gaming"] .home-actions button { min-height:96px; border:3px solid #111a32; box-shadow:inset 0 0 0 2px #ffffff36,0 4px 0 #10182e; color:#fff; text-shadow:0 1px 3px #17182a; }
+body[data-theme="gaming"] .home-actions #new-group-button { background:#a96b35; }
+body[data-theme="gaming"] .home-actions #new-attempt { background:#397d52; color:#fff; }
+body[data-theme="gaming"] .home-actions #archive-button { background:#6045a3; }
+body[data-theme="gaming"] .group-card { background:#273653; border:3px solid #9a7759; border-radius:9px; box-shadow:0 4px 0 #111b31; }
+body[data-theme="gaming"] .home-footer { color:#ffcf75; background:#182641; border:3px solid #9a7759; }
+body[data-theme="gaming"] .home-footer::after { content:""; display:block; height:80px; margin:12px -14px -14px; background:url("assets/images/05.jpg") center bottom / cover; border-radius:0 0 5px 5px; }
+body[data-theme="colorful"] .home-hero { background:linear-gradient(115deg,#fce0e9,#d3e9fb); }
+body[data-theme="colorful"] .hero-art { background-image:url(assets/illustrations/home-trophy.svg); }
+body[data-theme] .group-name { width:100%; text-align:center; }
+@media(max-width:600px) {
+ body[data-theme="gaming"] .home-hero { min-height:160px; }
+ body[data-theme="gaming"] .home-actions button { min-height:76px; }
+}
+
+/* Reference-inspired layout: light content sheet, compact header, three equal actions. */
+body[data-theme] header { direction:rtl; gap:12px; }
+body[data-theme] header h1 { flex:1; }
+body[data-theme] .home-hero, body[data-theme] main { width:calc(100% - 32px); max-width:800px; }
+body[data-theme] main { padding:16px; border-radius:20px; }
+body[data-theme="colorful"] main { background:#ffffffc9; }
+body[data-theme="colorful"] .home-hero { min-height:180px; border-radius:22px 22px 0 0; }
+body[data-theme="colorful"] .home-actions button { color:white; border-radius:14px; }
+body[data-theme] .home-actions { margin:8px 0 22px; }
+body[data-theme] .groups-section .section-header { justify-content:flex-start; }
+body[data-theme] .groups-section h3, body[data-theme] .uncategorized-section h3 { margin:8px 0 14px; }
+body[data-theme] .groups-list { margin-bottom:22px; }
+body[data-theme] .group-card { overflow:visible; }
+body[data-theme] .group-menu { left:8px; top:6px; }
+body[data-theme] .group-open-button { gap:8px; }
+body[data-theme="gaming"] {
+  background-image:linear-gradient(to bottom,#101b35 0%,#1b2d50 55%,#172a4680 78%,#172a4620 100%),url("assets/images/05.jpg");
+  background-position:center bottom; background-size:cover;
+}
+body[data-theme="gaming"] main { background:#172641e8; border:1px solid #52617e; }
+body[data-theme="gaming"] .home-hero { background-position:center,center 43%; }
+body[data-theme="gaming"] .home-hero .hero-copy { background:#18213bd9; border:1px solid #8c8eaa; border-radius:10px; padding:16px; margin:12px; }
+body[data-theme="gaming"] .home-footer::after { display:none; }
+body[data-theme="gaming"] .home-footer { background:#182641e8; }
+@media(max-width:600px) {
+ body[data-theme] main { width:calc(100% - 20px); padding:10px; }
+ body[data-theme] .home-hero { width:calc(100% - 20px); }
+ body[data-theme="gaming"] .home-hero .hero-copy { flex-basis:75%; }
+}
+
+/* Final polish requested: compact footer and alternating dark-mode group cards. */
+body[data-theme] .home-footer {
+  display:table; width:max-content; max-width:calc(100% - 24px);
+  margin:24px auto; padding:12px 22px; text-align:center;
+}
+body[data-theme="gaming"] .groups-list .group-card {
+  border:3px solid #92704f; background:#26344d; color:#fff4e5;
+  box-shadow:0 4px 0 #111b31;
+}
+body[data-theme="gaming"] .groups-list .group-card:nth-child(odd) {
+  background:#624832; border-color:#bd9569;
+}
+body[data-theme="gaming"] .groups-list .group-card:nth-child(even) {
+  background:#26344d; border-color:#667995;
+}
+body[data-theme="gaming"] .group-open-button { color:#fff4e5; }
+body[data-theme] .group-icon-button { display:block; width:100%; text-align:right; }
+@media(max-width:600px) {
+  body[data-theme] .groups-list { grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+  body[data-theme] .group-open-button { min-height:116px; padding:20px 5px 10px; gap:5px; }
+  body[data-theme] .group-symbol { font-size:1.7rem; }
+  body[data-theme] .group-name { font-size:.9rem; }
+  body[data-theme] .group-count { font-size:.75rem; }
+}
+.settings-data-actions { display:flex; flex-wrap:wrap; gap:10px; margin:12px 0; }
+#backup-status { min-height:1.5em; color:var(--muted); }

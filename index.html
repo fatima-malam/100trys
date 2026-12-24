@@ -6,13 +6,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#f2edf9">
     <link rel="manifest" href="manifest.webmanifest">
-    <link rel="icon" href="app-icon.svg" type="image/svg+xml">
+    <link rel="icon" href="assets/icons/app-icon.svg" type="image/svg+xml">
 
     <title>المحاولة المئة</title>
 
-    <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="themes.css">
-    <link rel="stylesheet" href="home-art.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/themes.css">
+    <link rel="stylesheet" href="css/home-art.css">
 </head>
 
 <body>
@@ -167,7 +167,7 @@
 
             <label>
                 إيموجي المحاولة
-                <select id="attempt-emoji"></select>
+                <input type="text" id="attempt-emoji" placeholder="اختاري أو الصقي أي إيموجي">
             </label>
 
             <div class="dialog-actions">
@@ -207,10 +207,10 @@
         </form>
     </dialog>
 
-    <script src="db.js"></script>
-    <script src="app.js"></script>
-    <script src="themes.js"></script>
-    <script src="home-art.js"></script>
+    <script src="js/db.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/themes.js"></script>
+    <script src="js/home-art.js"></script>
     <script>
       if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
         window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(error => console.warn("تعذر تسجيل التطبيق التقدمي:", error)));
