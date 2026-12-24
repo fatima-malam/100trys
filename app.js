@@ -144,7 +144,8 @@ async function renderAttempts() {
                 <details class="group-menu">
                     <summary aria-label="خيارات المجموعة">⋮</summary>
                     <div class="group-menu-items">
-                        <button class="group-rename-button" type="button">تعديل</button>
+                        <button class="group-rename-button" type="button">تعديل الاسم</button>
+                        <button class="group-icon-button" type="button">تغيير الأيقونة</button>
                         <button class="group-delete-button" type="button">حذف</button>
                     </div>
                 </details>
@@ -163,13 +164,19 @@ async function renderAttempts() {
                         return;
                     }
 
-                    const icon = prompt("أيقونة المجموعة (إيموجي):", group.emoji || "📁");
-                    if (icon === null) return;
                     await renameGroup(group.id, trimmedName);
-                    await setGroupIcon(group.id, attemptEmojis.includes(icon.trim()) ? icon.trim() : "📁");
                     await renderAttempts();
                 }
             );
+
+            card.querySelector(".group-icon-button").addEventListener("click", async () => {
+                const icon = prompt("اكتبي أي إيموجي لأيقونة المجموعة:", group.emoji || "📁");
+                if (icon === null) return;
+                const selected = Array.from(icon.trim()).slice(0, 4).join("");
+                if (!selected) { alert("أدخلي إيموجي صالحًا."); return; }
+                await setGroupIcon(group.id, selected);
+                await renderAttempts();
+            });
 
             card.querySelector(".group-delete-button").addEventListener(
                 "click",
