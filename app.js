@@ -137,7 +137,7 @@ async function renderAttempts() {
             card.className = "group-card";
             card.innerHTML = `
                 <button class="group-open-button" type="button" aria-label="فتح ${escapeHTML(group.name)}">
-                    <span class="group-symbol" aria-hidden="true">${attemptEmojis.includes(group.emoji) ? group.emoji : "📁"}</span>
+                    <span class="group-symbol" aria-hidden="true">${group.emoji || "📁"}</span>
                     <span class="group-name">${escapeHTML(group.name)}</span>
                     <span class="group-count">${count} محاولة</span>
                 </button>
