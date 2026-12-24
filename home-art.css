@@ -50,3 +50,7 @@ body[data-theme="gaming"] .home-actions button { border:2px solid #ffffff40; bor
  body[data-theme] .home-actions { gap:6px; }
  body[data-theme] .home-actions button { font-size:.85rem; }
 }
+
+/* Framed footer and group icon */
+.home-footer { border: 2px solid var(--line); border-radius: 12px; background: var(--surface); margin: 24px auto; padding: 14px; }
+body[data-theme="gaming"] .home-footer { border: 3px solid #8e735c; border-radius: 8px; }
