@@ -7,6 +7,7 @@
   hero.className = "home-hero";
   hero.innerHTML = '<div class="hero-art" aria-hidden="true"></div><div class="hero-copy"><h2>مستعدة لمحاولة جديدة؟</h2></div>';
   hero.querySelector(".hero-copy").append(subtitle);
+  subtitle.textContent = "كل محاولة تقربك من هدفك";
   header.after(hero);
   const actions = home.querySelector(".home-actions");
   for (const [id, icon, label] of [["new-group-button","👥","مجموعة جديدة"],["new-attempt","＋","محاولة جديدة"],["archive-button","🗃️","الأرشيف"]]) {
@@ -16,7 +17,7 @@
   }
   const footer = document.createElement("footer");
   footer.className = "home-footer";
-  footer.textContent = "كل محاولة تقربك من هدفك ❤️";
+  footer.textContent = "أنتِ تبذلين جهدًا رائعًا! ❤️";
   home.append(footer);
   const sync = () => {
     const visible = !home.hidden;
@@ -26,7 +27,12 @@
   new MutationObserver(sync).observe(home,{attributes:true,attributeFilter:["hidden"]});
   sync();
   const title = hero.querySelector("h2");
-  const setTitle = () => { title.textContent = document.body.dataset.theme === "gaming" ? "أنتِ على الطريق الصحيح!" : "مستعدة لمحاولة جديدة؟"; };
+  const setTitle = () => {
+    const gaming = document.body.dataset.theme === "gaming";
+    title.textContent = gaming ? "أنتِ على الطريق الصحيح!" : "مستعدة لمحاولة جديدة؟";
+    subtitle.textContent = gaming ? "مائة محاولة... وأنتِ أقرب للهدف" : "كل محاولة تقربك من هدفك";
+    footer.textContent = gaming ? "مستقبلك مليء بالإنجازات!" : "أنتِ تبذلين جهدًا رائعًا! ❤️";
+  };
   new MutationObserver(setTitle).observe(document.body,{attributes:true,attributeFilter:["data-theme"]});
   setTitle();
   document.addEventListener("click",e => {
