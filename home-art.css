@@ -132,3 +132,30 @@ body[data-theme="gaming"] .home-footer { background:#182641e8; }
  body[data-theme] .home-hero { width:calc(100% - 20px); }
  body[data-theme="gaming"] .home-hero .hero-copy { flex-basis:75%; }
 }
+
+/* Final polish requested: compact footer and alternating dark-mode group cards. */
+body[data-theme] .home-footer {
+  display:table; width:max-content; max-width:calc(100% - 24px);
+  margin:24px auto; padding:12px 22px; text-align:center;
+}
+body[data-theme="gaming"] .groups-list .group-card {
+  border:3px solid #92704f; background:#26344d; color:#fff4e5;
+  box-shadow:0 4px 0 #111b31;
+}
+body[data-theme="gaming"] .groups-list .group-card:nth-child(odd) {
+  background:#624832; border-color:#bd9569;
+}
+body[data-theme="gaming"] .groups-list .group-card:nth-child(even) {
+  background:#26344d; border-color:#667995;
+}
+body[data-theme="gaming"] .group-open-button { color:#fff4e5; }
+body[data-theme] .group-icon-button { display:block; width:100%; text-align:right; }
+@media(max-width:600px) {
+  body[data-theme] .groups-list { grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+  body[data-theme] .group-open-button { min-height:116px; padding:20px 5px 10px; gap:5px; }
+  body[data-theme] .group-symbol { font-size:1.7rem; }
+  body[data-theme] .group-name { font-size:.9rem; }
+  body[data-theme] .group-count { font-size:.75rem; }
+}
+.settings-data-actions { display:flex; flex-wrap:wrap; gap:10px; margin:12px 0; }
+#backup-status { min-height:1.5em; color:var(--muted); }
