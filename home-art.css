@@ -54,3 +54,16 @@ body[data-theme="gaming"] .home-actions button { border:2px solid #ffffff40; bor
 /* Framed footer and group icon */
 .home-footer { border: 2px solid var(--line); border-radius: 12px; background: var(--surface); margin: 24px auto; padding: 14px; }
 body[data-theme="gaming"] .home-footer { border: 3px solid #8e735c; border-radius: 8px; }
+
+/* Reference 01: illustrated hero and spacious home layout */
+body[data-theme] .home-hero { max-width:800px; width:calc(100% - 40px); box-sizing:border-box; min-height:190px; }
+body[data-theme] header { max-width:800px; }
+body[data-theme] header h1::before { content:"🏆 "; }
+body[data-theme="gaming"] .hero-art { background-image:url("01.png"); background-size: 325% 420%; background-position: 48% 14%; image-rendering:auto; border-radius:12px; }
+body[data-theme] .home-hero .hero-copy { padding:12px; }
+body[data-theme] .home-actions button { min-height:78px; }
+body[data-theme] .groups-section .section-header h3::before { content:"👥 "; }
+body[data-theme] .group-open-button { min-height:150px; }
+body[data-theme] .group-menu { color:var(--muted); }
+body[data-theme] .home-footer { max-width:100%; }
+@media(max-width:600px){ body[data-theme] .home-hero { width:calc(100% - 24px); } }
