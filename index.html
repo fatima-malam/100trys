@@ -4,6 +4,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f2edf9">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="app-icon.svg" type="image/svg+xml">
 
     <title>المحاولة المئة</title>
 
@@ -208,6 +211,11 @@
     <script src="app.js"></script>
     <script src="themes.js"></script>
     <script src="home-art.js"></script>
+    <script>
+      if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+        window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(error => console.warn("تعذر تسجيل التطبيق التقدمي:", error)));
+      }
+    </script>
 
 </body>
 
