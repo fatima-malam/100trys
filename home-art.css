@@ -102,3 +102,33 @@ body[data-theme] .group-name { width:100%; text-align:center; }
  body[data-theme="gaming"] .home-hero { min-height:160px; }
  body[data-theme="gaming"] .home-actions button { min-height:76px; }
 }
+
+/* Reference-inspired layout: light content sheet, compact header, three equal actions. */
+body[data-theme] header { direction:rtl; gap:12px; }
+body[data-theme] header h1 { flex:1; }
+body[data-theme] .home-hero, body[data-theme] main { width:calc(100% - 32px); max-width:800px; }
+body[data-theme] main { padding:16px; border-radius:20px; }
+body[data-theme="colorful"] main { background:#ffffffc9; }
+body[data-theme="colorful"] .home-hero { min-height:180px; border-radius:22px 22px 0 0; }
+body[data-theme="colorful"] .home-actions button { color:white; border-radius:14px; }
+body[data-theme] .home-actions { margin:8px 0 22px; }
+body[data-theme] .groups-section .section-header { justify-content:flex-start; }
+body[data-theme] .groups-section h3, body[data-theme] .uncategorized-section h3 { margin:8px 0 14px; }
+body[data-theme] .groups-list { margin-bottom:22px; }
+body[data-theme] .group-card { overflow:visible; }
+body[data-theme] .group-menu { left:8px; top:6px; }
+body[data-theme] .group-open-button { gap:8px; }
+body[data-theme="gaming"] {
+  background-image:linear-gradient(to bottom,#101b35 0%,#1b2d50 55%,#172a4680 78%,#172a4620 100%),url("05.jpg");
+  background-position:center bottom; background-size:cover;
+}
+body[data-theme="gaming"] main { background:#172641e8; border:1px solid #52617e; }
+body[data-theme="gaming"] .home-hero { background-position:center,center 43%; }
+body[data-theme="gaming"] .home-hero .hero-copy { background:#18213bd9; border:1px solid #8c8eaa; border-radius:10px; padding:16px; margin:12px; }
+body[data-theme="gaming"] .home-footer::after { display:none; }
+body[data-theme="gaming"] .home-footer { background:#182641e8; }
+@media(max-width:600px) {
+ body[data-theme] main { width:calc(100% - 20px); padding:10px; }
+ body[data-theme] .home-hero { width:calc(100% - 20px); }
+ body[data-theme="gaming"] .home-hero .hero-copy { flex-basis:75%; }
+}
