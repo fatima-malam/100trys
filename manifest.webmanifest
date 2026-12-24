@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "المحاولة المئة",
+  "short_name": "المحاولة المئة",
+  "description": "تابعي محاولاتك حتى تصلي إلى هدفك.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f2edf9",
+  "theme_color": "#f2edf9",
+  "icons": [
+    { "src": "app-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
