@@ -936,6 +936,7 @@ form.addEventListener(
 // إنشاء مجموعة
 newGroupButton.addEventListener("click", () => {
     newGroupForm.reset();
+    document.getElementById("group-emoji").innerHTML = emojiOptions("📁");
     newGroupDialog.showModal();
 });
 
@@ -949,7 +950,8 @@ newGroupForm.addEventListener("submit", async event => {
     const name = document.getElementById("group-name").value.trim();
     if (!name) return;
 
-    await createGroup(name);
+    const group = await createGroup(name);
+    await setGroupIcon(group.id, document.getElementById("group-emoji").value || "📁");
     newGroupDialog.close();
     await renderAttempts();
 });
